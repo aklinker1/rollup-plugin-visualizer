@@ -1,5 +1,5 @@
-import path from "path";
-import { OutputChunk } from "rollup";
+import path from "node:path";
+import type { OutputChunk } from "rollup";
 import type { RawSourceMap } from "source-map";
 import { SourceMapConsumer } from "source-map";
 

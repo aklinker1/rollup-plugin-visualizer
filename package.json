@@ -1,7 +1,15 @@
 {
   "name": "rollup-plugin-visualizer",
   "version": "5.12.0",
+  "type": "module",
   "main": "./dist/plugin/index.js",
+  "types": "./dist/plugin/index.d.ts",
+  "exports": {
+    ".": {
+      "types": "./dist/plugin/index.d.ts",
+      "import": "./dist/plugin/index.js"
+    }
+  },
   "author": "Denis Bardadym <bardadymchik@gmail.com>",
   "license": "MIT",
   "bin": "./dist/bin/cli.js",
@@ -24,7 +32,7 @@
     "build-dev": "rollup -c rollup.config-dev.js",
     "clean": "del-cli dist",
     "prebuild": "npm run clean",
-    "test": "jest"
+    "test": "node --experimental-vm-modules ./node_modules/jest/bin/jest.js"
   },
   "dependencies": {
     "open": "^8.4.0",

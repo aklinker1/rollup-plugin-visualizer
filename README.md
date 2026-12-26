@@ -10,7 +10,7 @@ Visualize and analyze your Rollup bundle to see which modules are taking up spac
 
 ## Installation
 
-This package requires Node.js 22 or later.
+This package is ESM-only and requires Node.js 22 or later.
 
 ```sh
 npm install --save-dev rollup-plugin-visualizer
@@ -24,48 +24,48 @@ yarn add --dev rollup-plugin-visualizer
 
 ## Usage
 
-Import
+### Rollup
 
-```javascript
-// es
-import { visualizer } from "rollup-plugin-visualizer";
-// or
-// cjs
-const { visualizer } = require("rollup-plugin-visualizer");
-```
-
-Usage with rollup (rollup.config.js)
+Use `rollup.config.mjs`, or set `"type": "module"` in your project's `package.json` to use `rollup.config.js`.
 
 ```js
-module.exports = {
+import { visualizer } from "rollup-plugin-visualizer";
+
+export default {
   plugins: [
-    // put it the last one
+    // Keep the visualizer last.
     visualizer(),
   ],
 };
 ```
 
-Usage with vite (vite.config.js)
+### Vite (`vite.config.mjs`)
 
 ```js
-module.exports = {
+import { visualizer } from "rollup-plugin-visualizer";
+
+export default {
   plugins: [visualizer()],
 };
 ```
 
-Usage with vite TypeScript (vite.config.ts)
+### Vite with TypeScript (`vite.config.ts`)
 
 ```ts
-import { defineConfig, type PluginOption } from 'vite'
+import { defineConfig, type PluginOption } from "vite";
+import { visualizer } from "rollup-plugin-visualizer";
+
 export default defineConfig({
   plugins: [visualizer() as PluginOption],
-})
+});
 ```
 
-Usage with SvelteKit (vite.config.js)
+### SvelteKit (`vite.config.js`)
 
 ```js
-const config = {
+import { visualizer } from "rollup-plugin-visualizer";
+
+export default {
   plugins: [
     visualizer({
       emitFile: true,
@@ -73,8 +73,6 @@ const config = {
     }),
   ],
 };
-
-export default config;
 ```
 
 You will find 2/3 files in .svelte-kit/output dir named stats.html (see vite logs for file locations) . You can use this snippet as a starting point and change props/path.
@@ -164,7 +162,16 @@ This plugin provides cli util `rollup-plugin-visualizer`. Add `--help` to check 
 rollup-plugin-visualizer [OPTIONS] stat1.json stat2.json ../stat3.json
 ```
 
-This can be usefull in case you have different config files in the same project and you want to display all of them in the same chart.
+You can also combine reports generated with `template: "raw-data"` from an ES module.
+
+```js
+import { mergeJsonOutputs } from "rollup-plugin-visualizer";
+
+await mergeJsonOutputs({
+  inputs: ["stat1.json", "stat2.json"],
+  filename: "stats.html",
+});
+```
 
 ## Build plugin
 

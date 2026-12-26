@@ -1,11 +1,11 @@
-const commonJs = require("@rollup/plugin-commonjs");
-const resolve = require("@rollup/plugin-node-resolve").default;
-const typescript = require("@rollup/plugin-typescript");
-const alias = require("@rollup/plugin-alias");
-const postcss = require("rollup-plugin-postcss");
-const postcssUrl = require("postcss-url");
+import commonJs from "@rollup/plugin-commonjs";
+import resolve from "@rollup/plugin-node-resolve";
+import typescript from "@rollup/plugin-typescript";
+import alias from "@rollup/plugin-alias";
+import postcss from "rollup-plugin-postcss";
+import postcssUrl from "postcss-url";
 
-const { visualizer } = require(".");
+import { visualizer } from "./dist/plugin/index.js";
 
 const HTML_TEMPLATE = ["treemap", "sunburst", "network", "flamegraph"];
 const PLAIN_TEMPLATE = ["raw-data", "list"];
@@ -19,8 +19,8 @@ const chooseExt = (template) => {
   return ".html";
 };
 
-/** @type {import('rollup').RollupOptions} */
-module.exports = ALL_TEMPLATE.map((templateType) => ({
+/** @type {import('rollup').RollupOptions[]} */
+export default ALL_TEMPLATE.map((templateType) => ({
   input: Object.fromEntries(HTML_TEMPLATE.map((t) => [t, `./src/${t}/index.tsx`])),
 
   plugins: [
@@ -49,7 +49,7 @@ module.exports = ALL_TEMPLATE.map((templateType) => ({
         gzipSize: true,
         brotliSize: true,
         sourcemap: !!process.env.SOURCEMAP,
-        open: !!process.env.OPEN
+        open: !!process.env.OPEN,
       }),
     ],
   ],

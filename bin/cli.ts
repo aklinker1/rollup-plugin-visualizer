@@ -3,9 +3,9 @@
 import yargs from "yargs";
 import { hideBin } from "yargs/helpers";
 
-import TEMPLATE, { TemplateType } from "../plugin/template-types";
-import { warn } from "../plugin/warn";
-import { mergeJsonOutputs } from "../plugin";
+import TEMPLATE, { type TemplateType } from "../plugin/template-types.js";
+import { warn } from "../plugin/warn.js";
+import { mergeJsonOutputs } from "../plugin/merge-outputs.js";
 
 const argv = yargs(hideBin(process.argv))
   .option("filename", {

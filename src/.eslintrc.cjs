@@ -1,6 +1,6 @@
 module.exports = {
   extends: [
-    "../.eslintrc.js",
+    "../.eslintrc.cjs",
     "plugin:react/recommended",
     "plugin:react-hooks/recommended",
     "prettier",
