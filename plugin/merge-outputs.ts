@@ -1,8 +1,7 @@
 import { promises as fs } from "node:fs";
 import path from "node:path";
 
-import opn from "open";
-
+import { openReport } from "./open-report.js";
 import { renderTemplate } from "./render-template.js";
 import type { TemplateType } from "./template-types.js";
 import { warn } from "./warn.js";
@@ -116,6 +115,6 @@ export async function mergeJsonOutputs(options: MergeJsonOutputOptions): Promise
   await fs.writeFile(filename, fileContent);
 
   if (open) {
-    await opn(filename);
+    await openReport(filename);
   }
 }

@@ -12,7 +12,7 @@
     "allowJs": true,
     "outDir": "dist",
     "declaration": true,
-    "types": ["node", "yargs"]
+    "types": ["node"]
   },
   "include": ["plugin/**/*", "shared/**/*", "bin/**/*"],
   "exclude": ["node_modules", "**/*.test.ts"]

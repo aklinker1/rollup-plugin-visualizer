@@ -2,7 +2,6 @@ import { promises as fs } from "node:fs";
 import path from "node:path";
 
 import type { OutputBundle, Plugin, NormalizedOutputOptions, OutputOptions } from "rollup";
-import opn from "open";
 
 import type { ModuleLengths, ModuleTree, ModuleTreeLeaf, VisualizerData } from "../shared/types.js";
 import { version } from "./version.js";
@@ -14,6 +13,7 @@ import { ModuleMapper, replaceHashPlaceholders } from "./module-mapper.js";
 import { addLinks, buildTree, mergeTrees } from "./data.js";
 import { getSourcemapModules } from "./sourcemap.js";
 import { renderTemplate } from "./render-template.js";
+import { openReport, type OpenOptions } from "./open-report.js";
 import { createFilter, type Filter } from "../shared/create-filter.js";
 
 export * from "./merge-outputs.js";
@@ -56,7 +56,8 @@ export interface PluginVisualizerOptions {
    * @default false
    */
   open?: boolean;
-  openOptions?: opn.Options;
+  /** Choose the application used when `open` is enabled. */
+  openOptions?: OpenOptions;
 
   /**
    * Which diagram to generate. 'sunburst' or 'treemap' can help find big dependencies or if they are repeated.
@@ -148,7 +149,7 @@ export const visualizer = (
       const title = opts.title ?? "Rollup Visualizer";
 
       const open = !!opts.open;
-      const openOptions = opts.openOptions ?? {};
+      const openOptions = opts.openOptions;
 
       const template = opts.template ?? "treemap";
       const projectRoot = opts.projectRoot ?? process.cwd();
@@ -304,7 +305,7 @@ export const visualizer = (
         await fs.writeFile(filename, fileContent);
 
         if (open) {
-          await opn(filename, openOptions);
+          await openReport(filename, openOptions);
         }
       }
     },

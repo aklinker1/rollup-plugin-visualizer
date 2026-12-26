@@ -120,6 +120,8 @@ Output yml file with all the data, could be good idea to commit this file to tra
 
 `open` (boolean, default `false`) - Open generated file in default user agent
 
+`openOptions` - Choose a single application for `open: true`, for example `{ app: "Firefox" }`. The previous `{ app: { name: "Firefox" } }` form also works. Application lists, custom arguments and launch flags such as `wait`, `background` and `newInstance` are unsupported.
+
 `template` (string, default `treemap`) - Which diagram type to use: `sunburst`, `treemap`, `network`, `raw-data`, `list`.
 
 `gzipSize` (boolean, default `false`) - Collect gzip size from source code and display it at chart.
