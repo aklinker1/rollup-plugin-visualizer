@@ -10,6 +10,8 @@ Visualize and analyze your Rollup bundle to see which modules are taking up spac
 
 ## Installation
 
+This package requires Node.js 22 or later.
+
 ```sh
 npm install --save-dev rollup-plugin-visualizer
 ```
