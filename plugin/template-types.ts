@@ -1,5 +1,3 @@
-"use strict";
-
 export type TemplateType = "sunburst" | "treemap" | "network" | "raw-data" | "list" | "flamegraph";
 
 const templates: ReadonlyArray<TemplateType> = [

@@ -1,13 +1,19 @@
-import { promises as fs } from "fs";
-import path from "path";
+import { promises as fs } from "node:fs";
+import path from "node:path";
 
 import opn from "open";
 
-import { renderTemplate } from "../plugin/render-template";
-import { TemplateType } from "../plugin/template-types";
-import { warn } from "../plugin/warn";
-import { version } from "../plugin/version";
-import { ModuleMeta, ModulePart, ModuleTree, ModuleUID, VisualizerData } from "../shared/types";
+import { renderTemplate } from "./render-template.js";
+import type { TemplateType } from "./template-types.js";
+import { warn } from "./warn.js";
+import { version } from "./version.js";
+import type {
+  ModuleMeta,
+  ModulePart,
+  ModuleTree,
+  ModuleUID,
+  VisualizerData,
+} from "../shared/types.js";
 
 export interface MergeJsonOutputOptions {
   /**

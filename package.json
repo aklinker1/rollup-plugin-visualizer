@@ -1,7 +1,15 @@
 {
   "name": "rollup-plugin-visualizer",
   "version": "5.12.0",
+  "type": "module",
   "main": "./dist/plugin/index.js",
+  "types": "./dist/plugin/index.d.ts",
+  "exports": {
+    ".": {
+      "types": "./dist/plugin/index.d.ts",
+      "import": "./dist/plugin/index.js"
+    }
+  },
   "author": "Denis Bardadym <bardadymchik@gmail.com>",
   "license": "MIT",
   "bin": "./dist/bin/cli.js",
@@ -20,11 +28,11 @@
     "lint": "eslint 'plugin/**/*.ts' 'src/**/*.{ts,tsx}'",
     "build": "run-p build:*",
     "build:plugin": "tsc",
-    "build:frontend": "rollup -c rollup.config.js",
+    "build:frontend": "rollup -c rollup.config.js --forceExit",
     "build-dev": "rollup -c rollup.config-dev.js",
     "clean": "del-cli dist",
     "prebuild": "npm run clean",
-    "test": "jest"
+    "test": "node --experimental-vm-modules ./node_modules/jest/bin/jest.js"
   },
   "dependencies": {
     "open": "^8.4.0",
@@ -54,7 +62,7 @@
     "@types/d3-hierarchy": "^3.1.0",
     "@types/d3-scale": "^4.0.2",
     "@types/d3-shape": "^3.1.0",
-    "@types/node": "^18.8.5",
+    "@types/node": "^22.0.0",
     "@types/picomatch": "^2.3.0",
     "@types/yargs": "^17.0.10",
     "@typescript-eslint/eslint-plugin": "^6.12.0",
@@ -84,7 +92,7 @@
     "typescript": "~5.3.2"
   },
   "engines": {
-    "node": ">=14"
+    "node": ">=22"
   },
   "keywords": [
     "rollup-plugin",

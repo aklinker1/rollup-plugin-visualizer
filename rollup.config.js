@@ -1,14 +1,14 @@
-const commonJs = require("@rollup/plugin-commonjs");
-const resolve = require("@rollup/plugin-node-resolve").default;
-const typescript = require("@rollup/plugin-typescript");
-const alias = require("@rollup/plugin-alias");
-const postcss = require("rollup-plugin-postcss");
-const postcssUrl = require("postcss-url");
+import commonJs from "@rollup/plugin-commonjs";
+import resolve from "@rollup/plugin-node-resolve";
+import typescript from "@rollup/plugin-typescript";
+import alias from "@rollup/plugin-alias";
+import postcss from "rollup-plugin-postcss";
+import postcssUrl from "postcss-url";
 
 const HTML_TEMPLATE = ["treemap", "sunburst", "network", "flamegraph"];
 
-/** @type {import('rollup').RollupOptions} */
-module.exports = HTML_TEMPLATE.map((templateType) => ({
+/** @type {import('rollup').RollupOptions[]} */
+export default HTML_TEMPLATE.map((templateType) => ({
   input: `./src/${templateType}/index.tsx`,
 
   plugins: [
