@@ -6,7 +6,7 @@ import { ALL_TEMPLATE } from "./util";
 let randomCall = 0;
 Math.random = () => randomCall / 100;
 
-import { visualizer } from "../dist/plugin";
+import { visualizer } from "../dist/plugin/index.js";
 
 describe("GH-69", () => {
   const input = "test/gh69/main.js";
