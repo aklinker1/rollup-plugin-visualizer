@@ -1,22 +1,22 @@
-import { promises as fs } from "fs";
-import path from "path";
+import { promises as fs } from "node:fs";
+import path from "node:path";
 
-import { OutputBundle, Plugin, NormalizedOutputOptions, OutputOptions } from "rollup";
-import opn from "open";
+import type { OutputBundle, Plugin, NormalizedOutputOptions, OutputOptions } from "rollup";
 
-import { ModuleLengths, ModuleTree, ModuleTreeLeaf, VisualizerData } from "../shared/types";
-import { version } from "./version";
+import type { ModuleLengths, ModuleTree, ModuleTreeLeaf, VisualizerData } from "../shared/types.js";
+import { version } from "./version.js";
 
-import { createGzipSizeGetter, createBrotliSizeGetter, SizeGetter } from "./compress";
+import { createGzipSizeGetter, createBrotliSizeGetter, type SizeGetter } from "./compress.js";
 
-import { TemplateType } from "./template-types";
-import { ModuleMapper, replaceHashPlaceholders } from "./module-mapper";
-import { addLinks, buildTree, mergeTrees } from "./data";
-import { getSourcemapModules } from "./sourcemap";
-import { renderTemplate } from "./render-template";
-import { createFilter, Filter } from "../shared/create-filter";
+import type { TemplateType } from "./template-types.js";
+import { ModuleMapper, replaceHashPlaceholders } from "./module-mapper.js";
+import { addLinks, buildTree, mergeTrees } from "./data.js";
+import { getSourcemapModules } from "./sourcemap.js";
+import { renderTemplate } from "./render-template.js";
+import { openReport, type OpenOptions } from "./open-report.js";
+import { createFilter, type Filter } from "../shared/create-filter.js";
 
-export * from "./merge-outputs";
+export * from "./merge-outputs.js";
 
 const WARN_SOURCEMAP_DISABLED =
   "rollup output configuration missing sourcemap = true. You should add output.sourcemap = true or disable sourcemap in this plugin";
@@ -56,7 +56,8 @@ export interface PluginVisualizerOptions {
    * @default false
    */
   open?: boolean;
-  openOptions?: opn.Options;
+  /** Choose the application used when `open` is enabled. */
+  openOptions?: OpenOptions;
 
   /**
    * Which diagram to generate. 'sunburst' or 'treemap' can help find big dependencies or if they are repeated.
@@ -148,7 +149,7 @@ export const visualizer = (
       const title = opts.title ?? "Rollup Visualizer";
 
       const open = !!opts.open;
-      const openOptions = opts.openOptions ?? {};
+      const openOptions = opts.openOptions;
 
       const template = opts.template ?? "treemap";
       const projectRoot = opts.projectRoot ?? process.cwd();
@@ -165,31 +166,14 @@ export const visualizer = (
         : defaultSizeGetter;
 
       const getModuleLengths = async (
-        {
-          id,
-          renderedLength,
-          code,
-        }: {
-          id: string;
-          renderedLength: number;
-          code: string | null;
-        },
-        useRenderedLength: boolean = false,
-      ): Promise<ModuleLengths & { id: string }> => {
-        const isCodeEmpty = code == null || code == "";
-
-        const result = {
-          id,
-          gzipLength: isCodeEmpty ? 0 : await gzipSizeGetter(code),
-          brotliLength: isCodeEmpty ? 0 : await brotliSizeGetter(code),
-          renderedLength: useRenderedLength
-            ? renderedLength
-            : isCodeEmpty
-              ? 0
-              : Buffer.byteLength(code, "utf-8"),
-        };
-        return result;
-      };
+        id: string,
+        code: string | null,
+      ): Promise<ModuleLengths & { id: string }> => ({
+        id,
+        gzipLength: code ? await gzipSizeGetter(code) : 0,
+        brotliLength: code ? await brotliSizeGetter(code) : 0,
+        renderedLength: code ? Buffer.byteLength(code) : 0,
+      });
 
       if (opts.sourcemap && !outputOptions.sourcemap) {
         this.warn(WARN_SOURCEMAP_DISABLED);
@@ -209,7 +193,7 @@ export const visualizer = (
             this.warn(WARN_SOURCEMAP_MISSING(bundleId));
           }
 
-          const modules = await getSourcemapModules(
+          const modules = getSourcemapModules(
             bundleId,
             bundle,
             outputOptions.dir ??
@@ -217,37 +201,20 @@ export const visualizer = (
               process.cwd(),
           );
 
-          const moduleRenderInfo = await Promise.all(
-            Object.values(modules)
-              .filter(({ id }) => filter(bundleId, id))
-              .map(({ id, renderedLength, code }) => {
-                return getModuleLengths({ id, renderedLength, code: code.join("") }, true);
-              }),
-          );
-
+          const moduleRenderInfo = Object.values(modules).filter(({ id }) => filter(bundleId, id));
           tree = buildTree(bundleId, moduleRenderInfo, mapper);
         } else {
           const modules = await Promise.all(
             Object.entries(bundle.modules)
               .filter(([id]) => filter(bundleId, id))
-              .map(
-                ([id, { renderedLength, code }]) => getModuleLengths({ id, renderedLength, code }),
-                false,
-              ),
+              .map(([id, { code }]) => getModuleLengths(id, code)),
           );
 
           tree = buildTree(bundleId, modules, mapper);
         }
 
         if (tree.children.length === 0) {
-          const bundleSizes = await getModuleLengths(
-            {
-              id: bundleId,
-              renderedLength: bundle.code.length,
-              code: bundle.code,
-            },
-            false,
-          );
+          const bundleSizes = await getModuleLengths(bundleId, bundle.code);
 
           const facadeModuleId = bundle.facadeModuleId ?? `${bundleId}-unknown`;
           const bundleUid = mapper.setNodePart(bundleId, facadeModuleId, bundleSizes);
@@ -304,7 +271,7 @@ export const visualizer = (
         await fs.writeFile(filename, fileContent);
 
         if (open) {
-          await opn(filename, openOptions);
+          await openReport(filename, openOptions);
         }
       }
     },

@@ -1,47 +1,92 @@
 #!/usr/bin/env node
 
-import yargs from "yargs";
-import { hideBin } from "yargs/helpers";
+import { readFileSync } from "node:fs";
+import { parseArgs } from "node:util";
 
-import TEMPLATE, { TemplateType } from "../plugin/template-types";
-import { warn } from "../plugin/warn";
-import { mergeJsonOutputs } from "../plugin";
+import templates from "../plugin/template-types.js";
+import { warn } from "../plugin/warn.js";
+import { mergeJsonOutputs } from "../plugin/merge-outputs.js";
 
-const argv = yargs(hideBin(process.argv))
-  .option("filename", {
-    describe: "Output file name",
-    type: "string",
-    default: "./stats.html",
-  })
-  .option("title", {
-    describe: "Output file title",
-    type: "string",
-    default: "Rollup Visualizer",
-  })
-  .option("template", {
-    describe: "Template type",
-    type: "string",
-    choices: TEMPLATE,
-    default: "treemap" as TemplateType,
-  })
-  .option("sourcemap", {
-    describe: "Provided files are sourcemaps",
-    type: "boolean",
-    default: false,
-    deprecated: true, // unused
-  })
-  .option("open", {
-    describe: "Open generated tempate in default user agent",
-    type: "boolean",
-    default: false,
-  })
-  .help()
-  .parseSync();
+// parseArgs expects bare flags. Also accept --open=false and --open false.
+function normalizeBooleans(args: string[]) {
+  const result: string[] = [];
+  for (let i = 0; i < args.length; i++) {
+    const arg = args[i];
+    if (arg === "--") return result.concat(args.slice(i));
+    const flag = /^--(open|sourcemap)(?:=(true|false))?$/.exec(arg);
+    if (!flag) {
+      result.push(arg);
+      continue;
+    }
+    const value = flag[2] ?? (["true", "false"].includes(args[i + 1]) ? args[++i] : undefined);
+    result.push(value === "false" ? `--no-${flag[1]}` : `--${flag[1]}`);
+  }
+  return result;
+}
 
-mergeJsonOutputs({
-  inputs: argv._ as string[],
-  ...argv,
-}).catch((err: Error) => {
+async function main() {
+  const { values, positionals, tokens } = parseArgs({
+    args: normalizeBooleans(process.argv.slice(2)),
+    allowPositionals: true,
+    tokens: true,
+    options: {
+      filename: { type: "string" },
+      title: { type: "string" },
+      template: { type: "string", default: "treemap" },
+      open: { type: "boolean" },
+      "no-open": { type: "boolean" },
+      sourcemap: { type: "boolean" },
+      "no-sourcemap": { type: "boolean" },
+      help: { type: "boolean" },
+      version: { type: "boolean" },
+    },
+  });
+
+  if (values.help) {
+    console.log(`Usage: rollup-plugin-visualizer [options] <stats.json> [...]
+
+  --filename <path>   Output file (default: ./stats.html)
+  --title <title>     Report title (default: Rollup Visualizer)
+  --template <name>   Report template (default: treemap)
+                      ${templates.join(", ")}
+  --open              Open the report in the default application
+  --sourcemap         Deprecated and ignored
+  --help              Show help
+  --version           Show version number`);
+    return;
+  }
+  if (values.version) {
+    const manifest = readFileSync(new URL("../../package.json", import.meta.url), "utf8");
+    const { version } = JSON.parse(manifest) as { version: string };
+    console.log(version);
+    return;
+  }
+
+  const template = templates.find((name) => name === values.template);
+  if (!template) {
+    throw new Error(
+      `Invalid --template "${values.template}". Choose from ${templates.join(", ")}.`,
+    );
+  }
+
+  // Node 22.0 predates parseArgs' allowNegative. The last flag wins.
+  let open = false;
+  for (const token of tokens) {
+    if (token.kind === "option" && (token.name === "open" || token.name === "no-open")) {
+      open = token.name === "open";
+    }
+  }
+
+  await mergeJsonOutputs({
+    inputs: positionals,
+    filename: values.filename,
+    title: values.title,
+    template,
+    open,
+  });
+}
+
+main().catch((err: Error) => {
   warn(err.message);
-  process.exit(1);
+  process.exitCode = 1;
 });

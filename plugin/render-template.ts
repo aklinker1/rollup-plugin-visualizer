@@ -1,8 +1,7 @@
 /* eslint-disable @typescript-eslint/require-await */
-import { promises as fs } from "fs";
-import path from "path";
-import { BundleId, ModuleLengths, VisualizerData } from "../shared/types";
-import { TemplateType } from "./template-types";
+import { promises as fs } from "node:fs";
+import type { BundleId, ModuleLengths, VisualizerData } from "../shared/types.js";
+import type { TemplateType } from "./template-types.js";
 
 const htmlEscape = (str: string) =>
   str
@@ -63,8 +62,8 @@ const buildHtml =
   (template: TemplateType) =>
   async ({ title, data }: RenderTemplateOptions): Promise<string> => {
     const [script, style] = await Promise.all([
-      fs.readFile(path.join(__dirname, "..", "lib", `${template}.js`), "utf8"),
-      fs.readFile(path.join(__dirname, "..", "lib", `${template}.css`), "utf8"),
+      fs.readFile(new URL(`../lib/${template}.js`, import.meta.url), "utf8"),
+      fs.readFile(new URL(`../lib/${template}.css`, import.meta.url), "utf8"),
     ]);
 
     return buildHtmlTemplate(title, script, data, style);
